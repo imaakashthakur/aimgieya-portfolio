@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aimgieya — Content Creator & Nature Enthusiast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --green-deepest: #0A1C12;
+            --green-deep: #1B4332;
+            --green-forest: #2D6A4F;
+            --green-mid: #40916C;
+            --green-bright: #52B788;
+            --green-light: #95D5B2;
+            --green-pale: #D8F3DC;
+            --cream: #F0F7F3;
+            --white: #FFFFFF;
+            --text: #E8F5E9;
+            --text-muted: #A3C9AD;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--green-forest) var(--green-deepest);
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--green-deepest); }
+        ::-webkit-scrollbar-thumb { background: var(--green-forest); border-radius: 3px; }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--green-deepest);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        #leaf-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ──── NAV ──── */
+        nav {
+            position: fixed;
+            top: 0; width: 100%;
+            z-index: 1000;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        nav.scrolled {
+            background: rgba(10, 28, 18, 0.88);
+            backdrop-filter: blur(24px);
+            padding: 0.75rem 2rem;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.35);
+            border-bottom: 1px solid rgba(45,106,79,0.2);
+        }
+        .nav-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--green-light);
+            letter-spacing: 0.5px;
+            z-index: 1001;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: color 0.3s;
+            position: relative;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px; left: 0;
+            width: 0; height: 1.5px;
+            background: var(--green-bright);
+            transition: width 0.3s;
+        }
+        .nav-links a:hover { color: var(--green-bright); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ──── SECTIONS ──── */
+        section {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6rem 2rem;
+        }
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ──── HERO ──── */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        .hero-content { position: relative; z-index: 2; }
+        .hero-badge {
+            display: inline-block;
+            padding: 0.5rem 1.25rem;
+            border: 1px solid rgba(82,183,136,0.3);
+            border-radius: 50px;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--green-bright);
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            background: rgba(45,106,79,0.1);
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 7vw, 6.5rem);
+            font-weight: 900;
+            line-height: 1;
+            color: var(--white);
+            margin-bottom: 0.5rem;
+        }
+        .hero-title .accent {
+            color: var(--green-bright);
+            display: block;
+            font-size: clamp(1.75rem, 4vw, 3.5rem);
+            font-weight: 400;
+            font-style: italic;
+            margin-top: 0.25rem;
+        }
+        .hero-subtitle {
+            font-size: clamp(1rem, 1.8vw, 1.3rem);
+            color: var(--text-muted);
+            font-weight: 300;
+            max-width: 600px;
+            margin: 1.5rem auto 2.5rem;
+            line-height: 1.7;
+        }
+        .hero-cta {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 0.85rem 2rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            display: inline-block;
+        }
+        .btn-primary {
+            background: var(--green-bright);
+            color: var(--green-deepest);
+            box-shadow: 0 10px 30px rgba(82,183,136,0.25);
+        }
+        .btn-primary:hover {
+            background: var(--green-light);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 40px rgba(82,183,136,0.35);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--green-bright);
+            border: 1.5px solid var(--green-forest);
+        }
+        .btn-outline:hover {
+            border-color: var(--green-bright);
+            background: rgba(82,183,136,0.08);
+            transform: translateY(-2px);
+        }
+
+        .hero-scroll-indicator {
+            position: absolute;
+            bottom: 2rem; left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            animation: float 2s ease-in-out infinite;
+            z-index: 2;
+        }
+        .hero-scroll-indicator .mouse {
+            width: 24px; height: 40px;
+            border: 2px solid var(--text-muted);
+            border-radius: 12px;
+            position: relative;
+        }
+        .hero-scroll-indicator .mouse::after {
+            content: '';
+            width: 3px; height: 8px;
+            background: var(--green-bright);
+            border-radius: 2px;
+            position: absolute;
+            top: 6px; left: 50%;
+            transform: translateX(-50%);
+            animation: scroll-wheel 1.5s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-10px); }
+        }
+        @keyframes scroll-wheel {
+            0% { opacity: 1; top: 6px; }
+            100% { opacity: 0; top: 24px; }
+        }
+
+        /* ──── SECTION HEADERS ──── */
+        .section-label {
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--green-bright);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        .section-desc {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            line-height: 1.7;
+            margin-bottom: 3rem;
+        }
+
+        /* ──── ABOUT ──── */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start;
+        }
+        .about-image-placeholder {
+            aspect-ratio: 3/4;
+            border-radius: 24px;
+            background: linear-gradient(160deg, var(--green-forest), var(--green-mid), var(--green-deep));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 6rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .about-image-placeholder::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(0,0,0,0.03) 40px, rgba(0,0,0,0.03) 41px);
+        }
+        .about-text h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.75rem;
+            color: var(--green-light);
+            margin-bottom: 1rem;
+        }
+        .about-text p {
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            line-height: 1.8;
+        }
+        .about-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+        .stat-card {
+            background: rgba(45,106,79,0.1);
+            border: 1px solid rgba(45,106,79,0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        .stat-card:hover {
+            border-color: var(--green-mid);
+            background: rgba(45,106,79,0.15);
+            transform: translateY(-4px);
+        }
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--green-bright);
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+
+        /* ──── EXPERIENCE ──── */
+        .timeline {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 1px solid rgba(45,106,79,0.3);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 3rem;
+            padding-left: 2rem;
+        }
+        .timeline-item:last-child { margin-bottom: 0; }
+        .timeline-dot {
+            position: absolute;
+            left: -2.6rem; top: 0.4rem;
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            background: var(--green-bright);
+            box-shadow: 0 0 20px rgba(82,183,136,0.4);
+            z-index: 2;
+        }
+        .timeline-dot::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            border: 1px solid rgba(82,183,136,0.3);
+            animation: pulse-ring 2s ease-out infinite;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 1; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+        .timeline-date {
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--green-bright);
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        .timeline-role {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--white);
+            margin-bottom: 0.2rem;
+        }
+        .timeline-company {
+            font-size: 1rem;
+            color: var(--green-light);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+        .timeline-details {
+            list-style: none;
+            display: grid;
+            gap: 0.5rem;
+        }
+        .timeline-details li {
+            position: relative;
+            padding-left: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+        .timeline-details li::before {
+            content: '🌿';
+            position: absolute;
+            left: 0; top: 0;
+            font-size: 0.7rem;
+        }
+
+        /* ──── CONTENT CREATION ──── */
+        #creation {
+            background: rgba(10,28,18,0.5);
+        }
+        .creation-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .creation-card {
+            background: rgba(45,106,79,0.08);
+            border: 1px solid rgba(45,106,79,0.15);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            transition: all 0.4s cubic-bezier(0.4,0,0.2,1);
+            position: relative;
+            overflow: hidden;
+        }
+        .creation-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at top, rgba(82,183,136,0.08), transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .creation-card:hover {
+            border-color: var(--green-mid);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .creation-card:hover::before { opacity: 1; }
+        .creation-icon {
+            font-size: 3rem;
+            margin-bottom: 1.25rem;
+            position: relative;
+            z-index: 1;
+        }
+        .creation-card h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem;
+            color: var(--white);
+            margin-bottom: 0.75rem;
+            position: relative;
+            z-index: 1;
+        }
+        .creation-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+        .social-handle {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 0.4rem 1rem;
+            background: rgba(82,183,136,0.1);
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: var(--green-bright);
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ──── EDUCATION ──── */
+        .edu-card {
+            background: rgba(45,106,79,0.06);
+            border: 1px solid rgba(45,106,79,0.12);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+            transition: all 0.3s;
+        }
+        .edu-card:hover {
+            border-color: var(--green-mid);
+            background: rgba(45,106,79,0.1);
+        }
+        .edu-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+            width: 56px; height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(82,183,136,0.1);
+            border-radius: 14px;
+        }
+        .edu-info h4 {
+            font-family: 'Playfair Display', serif;
+            color: var(--white);
+            font-size: 1.1rem;
+            margin-bottom: 0.15rem;
+        }
+        .edu-info .edu-degree {
+            color: var(--green-light);
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.15rem;
+        }
+        .edu-info .edu-year {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* ──── CONTACT ──── */
+        #contact { text-align: center; }
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2.5rem;
+        }
+        .social-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.75rem;
+            background: rgba(45,106,79,0.08);
+            border: 1px solid rgba(45,106,79,0.2);
+            border-radius: 50px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .social-link:hover {
+            border-color: var(--green-bright);
+            background: rgba(82,183,136,0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .social-link .platform-icon { font-size: 1.4rem; }
+
+        /* ──── FOOTER ──── */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid rgba(45,106,79,0.15);
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ──── SCROLL REVEAL ──── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.4,0,0.2,1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ──── RESPONSIVE ──── */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .about-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .creation-grid { grid-template-columns: 1fr; }
+            .about-stats { grid-template-columns: 1fr 1fr; }
+            section { padding: 4rem 1.25rem; }
+            .timeline { padding-left: 1rem; }
+            .timeline-item { padding-left: 1.5rem; }
+            .timeline-dot { left: -1.35rem; }
+        }
+        @media (max-width: 480px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-title .accent { font-size: 1.4rem; }
+            .hero-cta { flex-direction: column; align-items: center; }
+            .section-title { font-size: 1.75rem; }
+            .about-stats { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="leaf-canvas"></canvas>
+
+    <nav id="navbar">
+        <div class="nav-logo">🌿 Aimgieya</div>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#creation">Content</a></li>
+            <li><a href="#education">Education</a></li>
+            <li><a href="#contact">Connect</a></li>
+        </ul>
+    </nav>
+
+    <!-- ════ HERO ════ -->
+    <section id="hero">
+        <div class="hero-content container">
+            <div class="hero-badge">✦ Content Creator & Nature Lover ✦</div>
+            <h1 class="hero-title">
+                Aimgieya
+                <span class="accent">Where Nature Meets Storytelling</span>
+            </h1>
+            <p class="hero-subtitle">
+                A dynamic professional blending banking precision with creative passion. 
+                From live streaming beauty expertise to trekking mountain trails — 
+                I bring authenticity, warmth, and nature's serenity to everything I create.
+            </p>
+            <div class="hero-cta">
+                <a href="#creation" class="btn btn-primary">Explore My Content</a>
+                <a href="#contact" class="btn btn-outline">Let's Connect</a>
+            </div>
+        </div>
+        <div class="hero-scroll-indicator">
+            <div class="mouse"></div>
+            <span>Scroll</span>
+        </div>
+    </section>
+
+    <!-- ════ ABOUT ════ -->
+    <section id="about">
+        <div class="container">
+            <div class="section-label reveal">About Me</div>
+            <h2 class="section-title reveal">Rooted in Nature,<br>Growing Through Stories</h2>
+            <div class="about-grid">
+                <div class="about-image-placeholder reveal">
+                    🏔️🌲
+                </div>
+                <div class="about-text reveal">
+                    <h3>Hi, I'm Aimgieya! 👋</h3>
+                    <p>
+                        I'm a bilingual professional with 4+ years of experience across banking and 
+                        the beauty industry. But beyond the numbers and products, my heart belongs 
+                        to the great outdoors — hiking mountain trails, breathing forest air, and 
+                        connecting with people from all walks of life.
+                    </p>
+                    <p>
+                        As a content creator, I bring the same energy to live streaming that I do 
+                        to a sunrise trek: authentic, engaging, and full of wonder. Whether sharing 
+                        beauty tips or trail stories, my goal is to inspire others to explore, 
+                        create, and connect.
+                    </p>
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <div class="stat-number">4+</div>
+                            <div class="stat-label">Years Experience</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">Bilingual</div>
+                            <div class="stat-label">Communicator</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════ EXPERIENCE ════ -->
+    <section id="experience">
+        <div class="container">
+            <div class="section-label reveal">Experience</div>
+            <h2 class="section-title reveal">Professional Journey</h2>
+            <p class="section-desc reveal">From banking precision to beauty streaming — a path shaped by people, passion, and growth.</p>
+            
+            <div class="timeline reveal">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2024 — Present</div>
+                    <div class="timeline-role">Beauty Advisor & Host Streamer</div>
+                    <div class="timeline-company">PT. Paragon Technology and Innovation — Medan</div>
+                    <ul class="timeline-details">
+                        <li>Expert beauty consultation & product recommendations for diverse clientele</li>
+                        <li>Live streaming sessions promoting beauty products & engaging online audiences</li>
+                        <li>Achieved sales targets through customer engagement & product knowledge</li>
+                        <li>Built strong client relationships driving repeat business & referrals</li>
+                        <li>Product demonstrations & application education</li>
+                    </ul>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-date">2021 — 2024</div>
+                    <div class="timeline-role">Teller & Customer Service</div>
+                    <div class="timeline-company">PT. Bank Negara Indonesia Tbk — Medan</div>
+                    <ul class="timeline-details">
+                        <li>Daily banking transactions with high accuracy — deposits, withdrawals, transfers</li>
+                        <li>Cash drawer management & end-of-day reconciliation</li>
+                        <li>Exceptional customer service handling inquiries & resolving issues</li>
+                        <li>Promoted banking products aligned with customer financial needs</li>
+                        <li>Team collaboration to achieve branch goals & improve service quality</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════ CONTENT CREATION ════ -->
+    <section id="creation">
+        <div class="container">
+            <div class="section-label reveal">Content Creation</div>
+            <h2 class="section-title reveal">Creating With Passion</h2>
+            <p class="section-desc reveal">Where beauty expertise meets the art of storytelling — live, authentic, and always engaging.</p>
+
+            <div class="creation-grid">
+                <div class="creation-card reveal">
+                    <div class="creation-icon">🎥</div>
+                    <h3>Live Streaming</h3>
+                    <p>Hosting dynamic live sessions that blend product knowledge with genuine personality. Engaging audiences in real-time with warmth and expertise.</p>
+                    <span class="social-handle">@aimgieya</span>
+                </div>
+
+                <div class="creation-card reveal">
+                    <div class="creation-icon">📸</div>
+                    <h3>Instagram</h3>
+                    <p>Curating a visual journey that captures beauty moments, nature escapes, and everyday inspiration. Building a community that values authenticity.</p>
+                    <span class="social-handle">@aimgieya</span>
+                </div>
+
+                <div class="creation-card reveal">
+                    <div class="creation-icon">🎬</div>
+                    <h3>TikTok</h3>
+                    <p>Creating short-form content that entertains and educates — from beauty tips to behind-the-scenes glimpses. Reaching audiences with creativity and flair.</p>
+                    <span class="social-handle">@aimgieya</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════ EDUCATION ════ -->
+    <section id="education">
+        <div class="container">
+            <div class="section-label reveal">Education</div>
+            <h2 class="section-title reveal">Academic Background</h2>
+            <p class="section-desc reveal">A strong foundation built through years of dedicated learning.</p>
+
+            <div class="reveal">
+                <div class="edu-card">
+                    <div class="edu-icon">🎓</div>
+                    <div class="edu-info">
+                        <h4>Universitas Pembangunan Pancabudi</h4>
+                        <div class="edu-degree">Bachelor's in Accounting — Faculty of Social Science</div>
+                        <div class="edu-year">2021 — 2025</div>
+                    </div>
+                </div>
+
+                <div class="edu-card">
+                    <div class="edu-icon">📚</div>
+                    <div class="edu-info">
+                        <h4>SMAS Shafiyyatul Amaliyyah</h4>
+                        <div class="edu-degree">High School</div>
+                        <div class="edu-year">2017 — 2020</div>
+                    </div>
+                </div>
+
+                <div class="edu-card">
+                    <div class="edu-icon">🏫</div>
+                    <div class="edu-info">
+                        <h4>SMPN 1 Kualuh Hulu</h4>
+                        <div class="edu-degree">Junior High School</div>
+                        <div class="edu-year">2014 — 2017</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════ CONTACT ════ -->
+    <section id="contact">
+        <div class="container">
+            <div class="section-label reveal">Let's Connect</div>
+            <h2 class="section-title reveal">Find Me Online</h2>
+            <p class="section-desc reveal" style="margin:0 auto 1rem;">I'd love to connect! Whether about content creation, beauty, trekking, or just a friendly chat — reach out on any platform.</p>
+
+            <div class="social-links reveal">
+                <a href="https://instagram.com/aimgieya" target="_blank" rel="noopener" class="social-link">
+                    <span class="platform-icon">📸</span> Instagram — @aimgieya
+                </a>
+                <a href="https://tiktok.com/@aimgieya" target="_blank" rel="noopener" class="social-link">
+                    <span class="platform-icon">🎬</span> TikTok — @aimgieya
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>🌿 Aimgieya — Nature meets storytelling. © 2026</p>
+    </footer>
+
+    <!-- ════ PHYSICS: FLOATING LEAVES ENGINE ════ -->
+    <script>
+    (function() {
+        const canvas = document.getElementById('leaf-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let W, H;
+        const LEAF_COUNT = 35;
+        let leaves = [];
+        let mouse = { x: -500, y: -500, active: false };
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+
+        // 3 leaf shapes
+        const leafShapes = [
+            // Oval
+            (s) => [[0,-s],[s*0.45,-s*0.3],[s*0.55,s*0.15],[s*0.3,s*0.65],[0,s],[-s*0.3,s*0.65],[-s*0.55,s*0.15],[-s*0.45,-s*0.3]],
+            // Pointed
+            (s) => [[0,-s*1.3],[s*0.35,-s*0.6],[s*0.6,0],[s*0.45,s*0.5],[s*0.2,s*0.9],[0,s*1.1],[-s*0.2,s*0.9],[-s*0.45,s*0.5],[-s*0.6,0],[-s*0.35,-s*0.6]],
+            // Maple-ish
+            (s) => [[0,-s*1.2],[s*0.2,-s*0.5],[s*0.7,-s*0.55],[s*0.4,-s*0.1],[s*0.6,s*0.3],[s*0.25,s*0.15],[s*0.1,s*0.7],[0,s*0.25],[-s*0.1,s*0.7],[-s*0.25,s*0.15],[-s*0.6,s*0.3],[-s*0.4,-s*0.1],[-s*0.7,-s*0.55],[-s*0.2,-s*0.5]],
+        ];
+
+        const greenColors = [
+            [45,106,79],[64,145,108],[82,183,136],[149,213,178],[39,92,63],[54,124,92]
+        ];
+
+        class Leaf {
+            constructor(initial) {
+                this.size = 10 + Math.random() * 24;
+                this.shape = leafShapes[Math.floor(Math.random() * leafShapes.length)](this.size);
+                this.x = initial ? Math.random() * W : -60;
+                this.y = initial ? Math.random() * H : Math.random() * H;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotSpeed = (Math.random() - 0.5) * 0.018;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = 0.15 + Math.random() * 0.6;
+                this.wobbleAmp = 0.3 + Math.random() * 0.8;
+                this.wobbleFreq = 0.002 + Math.random() * 0.008;
+                this.wobblePhase = Math.random() * Math.PI * 2;
+                this.opacity = 0.08 + Math.random() * 0.22;
+                const c = greenColors[Math.floor(Math.random() * greenColors.length)];
+                this.color = `rgba(${c[0]},${c[1]},${c[2]},${this.opacity})`;
+                this.veinColor = `rgba(${Math.min(255,c[0]+30)},${Math.min(255,c[1]+30)},${Math.min(255,c[2]+30)},${this.opacity*0.5})`;
+            }
+
+            update(time, mouseOn) {
+                const t = time * 0.001;
+                // Wind: subtle drift right + sinusoidal
+                const windX = 0.12 + Math.sin(t * 0.0004) * 0.3;
+                const windY = Math.sin(t * this.wobbleFreq + this.wobblePhase) * this.wobbleAmp;
+                
+                this.vx += (windX - this.vx) * 0.006 + (Math.random()-0.5)*0.015;
+                this.vy += windY * 0.012;
+                this.vx *= 0.9998;
+                this.vy *= 0.9998;
+
+                if (mouseOn) {
+                    const dx = this.x - mouse.x;
+                    const dy = this.y - mouse.y;
+                    const d = Math.sqrt(dx*dx + dy*dy);
+                    if (d < 160 && d > 0) {
+                        const f = (1 - d/160) * 3;
+                        this.vx += (dx/d) * f * 0.12;
+                        this.vy += (dy/d) * f * 0.12;
+                        this.rotSpeed += (Math.random()-0.5)*0.04;
+                    }
+                }
+
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotSpeed;
+                this.rotSpeed *= 0.999;
+
+                const pad = 80;
+                if (this.x > W + pad) this.x = -pad;
+                if (this.x < -pad) this.x = W + pad;
+                if (this.y > H + pad) this.y = -pad;
+                if (this.y < -pad) this.y = H + pad;
+            }
+
+            draw(ctx) {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.beginPath();
+                const pts = this.shape;
+                ctx.moveTo(pts[0][0], pts[0][1]);
+                for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+                ctx.closePath();
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.strokeStyle = this.veinColor;
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+                // Vein
+                ctx.beginPath();
+                ctx.moveTo(0, pts[0][1] * 0.85);
+                const mid = Math.floor(pts.length/2);
+                ctx.lineTo(0, pts[mid][1]);
+                ctx.strokeStyle = this.veinColor;
+                ctx.lineWidth = 0.35;
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function init() {
+            leaves = [];
+            for (let i = 0; i < LEAF_COUNT; i++) leaves.push(new Leaf(true));
+        }
+
+        function loop(ts) {
+            ctx.clearRect(0, 0, W, H);
+            for (const l of leaves) { l.update(ts, mouse.active); l.draw(ctx); }
+            requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('resize', () => { resize(); init(); });
+        window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true; });
+        window.addEventListener('mouseleave', () => { mouse.active = false; });
+        window.addEventListener('touchmove', e => { mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY; mouse.active = true; }, {passive:true});
+        window.addEventListener('touchend', () => { mouse.active = false; });
+
+        resize();
+        init();
+        requestAnimationFrame(loop);
+
+        // ──── SCROLL EFFECTS ────
+        const nav = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            nav.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', function(e) {
+                e.preventDefault();
+                const t = document.querySelector(this.getAttribute('href'));
+                if (t) t.scrollIntoView({behavior:'smooth',block:'start'});
+            });
+        });
+    })();
+    </script>
+</body>
+</html>
